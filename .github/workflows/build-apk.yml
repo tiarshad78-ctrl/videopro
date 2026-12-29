@@ -22,6 +22,14 @@ jobs:
           flutter create --platforms=android --project-name videopro --overwrite .
           cp /tmp/main.dart lib/main.dart
           cp /tmp/pubspec.yaml pubspec.yaml
+      - name: Set app logo
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
+          for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            dir=${d%%:*}; size=${d##*:}
+            mkdir -p android/app/src/main/res/mipmap-$dir
+            convert icon.png -resize ${size}x${size} android/app/src/main/res/mipmap-$dir/ic_launcher.png
+          done
       - run: flutter pub get
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
